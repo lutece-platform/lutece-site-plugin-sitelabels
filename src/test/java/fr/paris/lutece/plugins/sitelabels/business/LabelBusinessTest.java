@@ -37,6 +37,7 @@ import java.util.List;
 
 import fr.paris.lutece.plugins.sitelabels.service.LabelService;
 import fr.paris.lutece.test.LuteceTestCase;
+import org.junit.jupiter.api.Test;
 
 
 public class LabelBusinessTest extends LuteceTestCase
@@ -46,6 +47,7 @@ public class LabelBusinessTest extends LuteceTestCase
     private final static String VALUE1 = "Value1";
     private final static String VALUE2 = "Value2";
 
+    @Test
     public void testBusiness(  )
     {
         // Initialize an object
