@@ -35,10 +35,8 @@ package fr.paris.lutece.plugins.sitelabels.web;
 
 import fr.paris.lutece.plugins.sitelabels.business.Label;
 import fr.paris.lutece.plugins.sitelabels.service.LabelService;
-import fr.paris.lutece.portal.service.admin.AccessDeniedException;
 import fr.paris.lutece.portal.service.message.AdminMessage;
 import fr.paris.lutece.portal.service.message.AdminMessageService;
-import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.portal.util.mvc.admin.MVCAdminJspBean;
 import fr.paris.lutece.portal.util.mvc.admin.annotations.Controller;
 import fr.paris.lutece.portal.util.mvc.binding.BindingResult;
@@ -65,7 +63,7 @@ import jakarta.validation.Valid;
  */
 @RequestScoped
 @Named
-@Controller( controllerJsp = "ManageLabels.jsp", controllerPath = "jsp/admin/plugins/sitelabels/", right = "SITELABELS_MANAGEMENT" )
+@Controller( controllerJsp = "ManageLabels.jsp", controllerPath = "jsp/admin/plugins/sitelabels/", right = "SITELABELS_MANAGEMENT", securityTokenEnabled = true )
 public class LabelJspBean extends MVCAdminJspBean
 {
     ////////////////////////////////////////////////////////////////////////////
@@ -153,7 +151,6 @@ public class LabelJspBean extends MVCAdminJspBean
         _label = ( _label != null ) ? _label : new Label(  );
 
         model.put( MARK_LABEL, _label );
-        model.put( SecurityTokenService.MARK_TOKEN, getSecurityTokenService().getToken( request, ACTION_CREATE_LABEL ) );
 
         return getPage( PROPERTY_PAGE_TITLE_CREATE_LABEL, TEMPLATE_CREATE_LABEL, model );
     }
@@ -163,22 +160,16 @@ public class LabelJspBean extends MVCAdminJspBean
      *
      * @param request The Http Request
      * @return The Jsp URL of the process result
-     * @throws AccessDeniedException if the CSRF token cannot be validated
      */
     @Action( ACTION_CREATE_LABEL )
     public String doCreateLabel(@Valid @ModelAttribute Label label,
                                 BindingResult bindingResult,
-                                HttpServletRequest request ) throws AccessDeniedException
+                                HttpServletRequest request )
     {
-        if ( !getSecurityTokenService().validate( request, ACTION_CREATE_LABEL ) ) {
-            throw new AccessDeniedException( "Invalid CSRF token" );
-        }
-
         if( bindingResult.isFailed() )
         {
             model.put( MVCUtils.MARK_ERRORS, bindingResult.getAllErrors( ) );
             model.put( MARK_LABEL, label );
-            model.put( SecurityTokenService.MARK_TOKEN, getSecurityTokenService().getToken( request, ACTION_CREATE_LABEL ) );
             return getPage( PROPERTY_PAGE_TITLE_CREATE_LABEL, TEMPLATE_CREATE_LABEL, model );
         }
 
@@ -186,7 +177,6 @@ public class LabelJspBean extends MVCAdminJspBean
         {
             addError( MESSAGE_LABEL_ALREADY_EXISTS, getLocale(  ) );
             model.put( MARK_LABEL, label );
-            model.put( SecurityTokenService.MARK_TOKEN, getSecurityTokenService().getToken( request, ACTION_CREATE_LABEL ) );
             return getPage( PROPERTY_PAGE_TITLE_CREATE_LABEL, TEMPLATE_CREATE_LABEL, model );
         }
 
@@ -203,7 +193,7 @@ public class LabelJspBean extends MVCAdminJspBean
      * @param request The Http request
      * @return the html code to confirm
      */
-    @View( VIEW_CONFIRM_REMOVE_LABEL )
+    @View( value = VIEW_CONFIRM_REMOVE_LABEL, securityTokenAction = ACTION_REMOVE_LABEL )
     public String getConfirmRemoveLabel( HttpServletRequest request )
     {
         String strKey = request.getParameter( PARAMETER_KEY );
@@ -213,7 +203,6 @@ public class LabelJspBean extends MVCAdminJspBean
         }
         UrlItem url = new UrlItem( getActionUrl( ACTION_REMOVE_LABEL ) );
         url.addParameter( PARAMETER_KEY, strKey );
-        url.addParameter( SecurityTokenService.PARAMETER_TOKEN, getSecurityTokenService().getToken( request, ACTION_REMOVE_LABEL ) );
 
         String strMessageUrl = AdminMessageService.getMessageUrl( request, MESSAGE_CONFIRM_REMOVE_LABEL,
                 new Object[] { strKey }, url.getUrl(  ), AdminMessage.TYPE_CONFIRMATION );
@@ -226,15 +215,10 @@ public class LabelJspBean extends MVCAdminJspBean
      *
      * @param request The Http request
      * @return the jsp URL to display the form to manage labels
-     * @throws AccessDeniedException if the CSRF token cannot be validated
      */
     @Action( ACTION_REMOVE_LABEL )
-    public String doRemoveLabel( HttpServletRequest request ) throws AccessDeniedException
+    public String doRemoveLabel( HttpServletRequest request )
     {
-        if ( !getSecurityTokenService().validate( request, ACTION_REMOVE_LABEL ) ) {
-            throw new AccessDeniedException( "Invalid CSRF token" );
-        }
-
         String strKey = request.getParameter( PARAMETER_KEY );
         if ( !isLabelKey( strKey ) )
         {
@@ -267,7 +251,6 @@ public class LabelJspBean extends MVCAdminJspBean
         }
 
         model.put( MARK_LABEL, _label );
-        model.put( SecurityTokenService.MARK_TOKEN, getSecurityTokenService().getToken( request, ACTION_MODIFY_LABEL ) );
 
         return getPage( PROPERTY_PAGE_TITLE_MODIFY_LABEL, TEMPLATE_MODIFY_LABEL, model );
     }
@@ -277,22 +260,16 @@ public class LabelJspBean extends MVCAdminJspBean
      *
      * @param request The Http request
      * @return The Jsp URL of the process result
-     * @throws AccessDeniedException if the CSRF token cannot be validated
      */
     @Action( ACTION_MODIFY_LABEL )
     public String doModifyLabel( @Valid @ModelAttribute Label label,
                                     BindingResult bindingResult,
-                                    HttpServletRequest request ) throws AccessDeniedException
+                                    HttpServletRequest request )
     {
-        if ( !getSecurityTokenService().validate( request, ACTION_MODIFY_LABEL ) ) {
-            throw new AccessDeniedException( "Invalid CSRF token" );
-        }
-
         if (bindingResult.isFailed() )
         {
             model.put( MVCUtils.MARK_ERRORS, bindingResult.getAllErrors() );
             model.put( MARK_LABEL, label );
-            model.put( SecurityTokenService.MARK_TOKEN, getSecurityTokenService().getToken( request, ACTION_MODIFY_LABEL ) );
 
             return getPage( PROPERTY_PAGE_TITLE_MODIFY_LABEL, TEMPLATE_MODIFY_LABEL, model );
         }

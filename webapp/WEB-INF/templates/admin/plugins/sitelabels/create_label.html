@@ -3,7 +3,6 @@
 		<@pageHeader title='#i18n{sitelabels.create_label.title}' />
 		<@div id='create_label'>
 			<@tform action='jsp/admin/plugins/sitelabels/ManageLabels.jsp'>
-			<@input type='hidden' name='token' id='token' value=token />
 			<@messages errors=errors />
 			<@fieldSet legend='#i18n{sitelabels.create_label.tableLabel}'>
 				<@formGroup labelFor='key' labelKey='#i18n{sitelabels.create_label.labelKey}' helpKey='#i18n{sitelabels.create_label.labelKey.help}' mandatory=true>

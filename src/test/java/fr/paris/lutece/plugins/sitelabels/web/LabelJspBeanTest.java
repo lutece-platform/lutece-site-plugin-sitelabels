@@ -42,8 +42,6 @@ import fr.paris.lutece.portal.service.admin.AccessDeniedException;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.message.AdminMessage;
 import fr.paris.lutece.portal.service.message.AdminMessageService;
-import fr.paris.lutece.portal.service.security.ISecurityTokenService;
-import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.test.AdminUserUtils;
 import fr.paris.lutece.test.LuteceTestCase;
 import fr.paris.lutece.test.mocks.MockHttpServletRequest;
@@ -53,23 +51,24 @@ import fr.paris.lutece.util.ReferenceList;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
+/**
+ * LabelJspBean tests. The controller enables the automatic CSRF token (securityTokenEnabled): the token is checked by
+ * the core security token filter, which a unit test does not run; the e2e bench proves it.
+ */
 public class LabelJspBeanTest extends LuteceTestCase
 {
-
     private @Inject LabelJspBean instance;
-    private @Inject ISecurityTokenService _securityTokenService;
 
     @Test
-    public void testGetConfirmRemoveLabel(  ) throws AccessDeniedException
+    public void testGetConfirmRemoveLabel( ) throws AccessDeniedException
     {
-
         MockHttpServletRequest request = new MockHttpServletRequest( );
         final String testKey = LabelService.PREFIX + "test_key";
         request.addParameter( "id", testKey );
         request.addParameter( "view", "confirmRemoveLabel" );
         AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
 
-        instance.processController( request, new MockHttpServletResponse());
+        instance.processController( request, new MockHttpServletResponse( ) );
 
         AdminMessage message = AdminMessageService.getMessage( request );
         assertNotNull( message );
@@ -81,48 +80,24 @@ public class LabelJspBeanTest extends LuteceTestCase
     }
 
     @Test
-    public void testDoCreateLabel(  )
+    public void testDoCreateLabel( ) throws AccessDeniedException
     {
+        final String testKey = "test_key";
         MockHttpServletRequest request = new MockHttpServletRequest( );
+        request.addParameter( "key", testKey );
+        request.addParameter( "value", testKey );
+        request.addParameter( "action", "createLabel" );
+        AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
+
         try
         {
-            // populate LabelJspBean#_label
-            instance.getCreateLabel( request );
-        } catch ( Throwable t)
-        {
-        }
-        final String testKey = "test_key";
-        request.addParameter( "key", testKey );
-        request.addParameter( "value", testKey );
-        request.addParameter( "action", "createLabel" );
-        AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
-
-        try {
-            instance.processController( request, new MockHttpServletResponse( ) );
-            fail( "Should not succeed without CSRF token" );
-        } catch ( AccessDeniedException e)
-        {
-        } finally
-        {
-            LabelService.remove( LabelService.PREFIX + testKey );
-        }
-        request = new MockHttpServletRequest( );
-        request.addParameter( "key", testKey );
-        request.addParameter( "value", testKey );
-        request.addParameter( "action", "createLabel" );
-        request.addParameter( SecurityTokenService.PARAMETER_TOKEN, _securityTokenService.getToken( request, "createLabel" ) );
-        AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
-
-        try {
             instance.processController( request, new MockHttpServletResponse( ) );
             Label label = LabelService.findByPrimaryKey( LabelService.PREFIX + testKey );
             assertNotNull( label );
             assertEquals( LabelService.PREFIX + testKey, label.getKey( ) );
             assertEquals( testKey, label.getValue( ) );
-        } catch ( AccessDeniedException e)
-        {
-            fail( "Should succeed with CSRF token" );
-        } finally
+        }
+        finally
         {
             LabelService.remove( LabelService.PREFIX + testKey );
         }
@@ -142,7 +117,6 @@ public class LabelJspBeanTest extends LuteceTestCase
             request.addParameter( "key", testKey );
             request.addParameter( "value", "overwritten" );
             request.addParameter( "action", "createLabel" );
-            request.addParameter( SecurityTokenService.PARAMETER_TOKEN, _securityTokenService.getToken( request, "createLabel" ) );
             AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
 
             instance.processController( request, new MockHttpServletResponse( ) );
@@ -157,97 +131,57 @@ public class LabelJspBeanTest extends LuteceTestCase
     }
 
     @Test
-    public void testDoModifyLabel(  )
+    public void testDoModifyLabel( ) throws AccessDeniedException
     {
-        MockHttpServletRequest request = new MockHttpServletRequest( );
-        try
-        {
-            // populate LabelJspBean#_label
-            request.addParameter( "id", LabelService.PREFIX + "testkeytomodify" );
-            instance.getModifyLabel( request );
-        } catch ( Throwable t)
-        {
-        }
         Label toModify = new Label( );
         toModify.setKey( LabelService.PREFIX + "testkeytomodify" );
         toModify.setValue( "orig" );
         LabelService.create( toModify );
         try
         {
+            MockHttpServletRequest request = new MockHttpServletRequest( );
             request.addParameter( "key", toModify.getKey( ) );
             request.addParameter( "value", "mod" );
             request.addParameter( "action", "modifyLabel" );
             AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
 
-            try {
-                instance.processController( request, new MockHttpServletResponse( ) );
-                fail( "Should not succeed without CSRF token" );
-            } catch ( AccessDeniedException e)
-            {
-            }
-            request = new MockHttpServletRequest( );
-            request.addParameter( "key", toModify.getKey( ) );
-            request.addParameter( "value", "mod" );
-            request.addParameter( "action", "modifyLabel" );
-            request.addParameter( SecurityTokenService.PARAMETER_TOKEN, _securityTokenService.getToken( request, "modifyLabel" ) );
-            AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
+            instance.processController( request, new MockHttpServletResponse( ) );
 
-            try {
-                instance.processController( request, new MockHttpServletResponse( ) );
-                Label label = LabelService.findByPrimaryKey( toModify.getKey( ) );
-                assertNotNull( label );
-                assertEquals( toModify.getKey( ), label.getKey( ) );
-                assertEquals( "mod", label.getValue( ) );
-            } catch ( AccessDeniedException e)
-            {
-                fail( "Should succeed with CSRF token" );
-            }
-        } finally
+            Label label = LabelService.findByPrimaryKey( toModify.getKey( ) );
+            assertNotNull( label );
+            assertEquals( toModify.getKey( ), label.getKey( ) );
+            assertEquals( "mod", label.getValue( ) );
+        }
+        finally
         {
             LabelService.remove( toModify.getKey( ) );
         }
     }
 
     @Test
-    public void testDoRemoveLabel(  )
+    public void testDoRemoveLabel( ) throws AccessDeniedException
     {
-        MockHttpServletRequest request = new MockHttpServletRequest( );
         Label toRemove = new Label( );
         toRemove.setKey( LabelService.PREFIX + "testkeytoremove" );
         toRemove.setValue( "orig" );
         LabelService.create( toRemove );
         try
         {
+            MockHttpServletRequest request = new MockHttpServletRequest( );
             request.addParameter( "id", toRemove.getKey( ) );
             request.addParameter( "action", "removeLabel" );
             AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
 
-            try {
-                instance.processController( request, new MockHttpServletResponse( ) );
-                fail( "Should not succeed without CSRF token" );
-            } catch ( AccessDeniedException e)
-            {
-            }
-            request = new MockHttpServletRequest( );
-            request.addParameter( "id", toRemove.getKey( ) );
-            request.addParameter( "action", "removeLabel" );
-            request.addParameter( SecurityTokenService.PARAMETER_TOKEN, _securityTokenService.getToken( request, "removeLabel" ) );
-            AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
+            instance.processController( request, new MockHttpServletResponse( ) );
 
-            try {
-                instance.processController( request, new MockHttpServletResponse( ) );
-                Label label = LabelService.findByPrimaryKey( toRemove.getKey( ) );
-                assertNotNull( label );
-                assertEquals( toRemove.getKey( ), label.getKey( ) );
-                assertFalse( "orig".equals( label.getValue( ) ) );
-            } catch ( AccessDeniedException e)
-            {
-                fail( "Should succeed with CSRF token" );
-            }
-        } finally
+            Label label = LabelService.findByPrimaryKey( toRemove.getKey( ) );
+            assertNotNull( label );
+            assertEquals( toRemove.getKey( ), label.getKey( ) );
+            assertFalse( "orig".equals( label.getValue( ) ) );
+        }
+        finally
         {
             LabelService.remove( toRemove.getKey( ) );
         }
     }
-
 }
