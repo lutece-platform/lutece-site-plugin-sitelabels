@@ -95,6 +95,7 @@ public class LabelJspBean extends MVCAdminJspBean
     // Properties
     private static final String MESSAGE_CONFIRM_REMOVE_LABEL = "sitelabels.message.confirmRemoveLabel";
     private static final String MESSAGE_LABEL_ALREADY_EXISTS = "sitelabels.message.labelAlreadyExists";
+    private static final String MESSAGE_INVALID_KEY = "portal.util.message.invalidEntry";
     private static final String PROPERTY_DEFAULT_LIST_LABEL_PER_PAGE = "sitelabels.listLabels.itemsPerPage";
     private static final String VALIDATION_ATTRIBUTES_PREFIX = "sitelabels.model.entity.label.attribute.";
 
@@ -206,6 +207,10 @@ public class LabelJspBean extends MVCAdminJspBean
     public String getConfirmRemoveLabel( HttpServletRequest request )
     {
         String strKey = request.getParameter( PARAMETER_KEY );
+        if ( !isLabelKey( strKey ) )
+        {
+            return redirectInvalidKey( request, strKey );
+        }
         UrlItem url = new UrlItem( getActionUrl( ACTION_REMOVE_LABEL ) );
         url.addParameter( PARAMETER_KEY, strKey );
         url.addParameter( SecurityTokenService.PARAMETER_TOKEN, getSecurityTokenService().getToken( request, ACTION_REMOVE_LABEL ) );
@@ -231,6 +236,10 @@ public class LabelJspBean extends MVCAdminJspBean
         }
 
         String strKey = request.getParameter( PARAMETER_KEY );
+        if ( !isLabelKey( strKey ) )
+        {
+            return redirectInvalidKey( request, strKey );
+        }
         LabelService.remove( strKey );
 
         return redirectToManageView( request, INFO_LABEL_REMOVED );
@@ -246,6 +255,11 @@ public class LabelJspBean extends MVCAdminJspBean
     public String getModifyLabel( HttpServletRequest request )
     {
         String strKey = request.getParameter( PARAMETER_KEY );
+
+        if ( !isLabelKey( strKey ) )
+        {
+            return redirectInvalidKey( request, strKey );
+        }
 
         if ( _label == null || ( !_label.getKey().equals( strKey )))
         {
@@ -283,9 +297,25 @@ public class LabelJspBean extends MVCAdminJspBean
             return getPage( PROPERTY_PAGE_TITLE_MODIFY_LABEL, TEMPLATE_MODIFY_LABEL, model );
         }
 
+        if ( !isLabelKey( label.getKey( ) ) )
+        {
+            return redirectInvalidKey( request, label.getKey( ) );
+        }
+
         LabelService.update( label );
 
         return redirectToManageView( request, INFO_LABEL_UPDATED );
+    }
+
+    private static boolean isLabelKey( String strKey )
+    {
+        return strKey != null && strKey.startsWith( LabelService.PREFIX );
+    }
+
+    private String redirectInvalidKey( HttpServletRequest request, String strKey )
+    {
+        return redirect( request, AdminMessageService.getMessageUrl( request, MESSAGE_INVALID_KEY,
+                new Object[] { strKey == null ? "" : strKey }, AdminMessage.TYPE_ERROR ) );
     }
 
     /**

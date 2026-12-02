@@ -64,7 +64,7 @@ public class LabelJspBeanTest extends LuteceTestCase
     {
 
         MockHttpServletRequest request = new MockHttpServletRequest( );
-        final String testKey = "test_key";
+        final String testKey = LabelService.PREFIX + "test_key";
         request.addParameter( "id", testKey );
         request.addParameter( "view", "confirmRemoveLabel" );
         AdminUserUtils.registerAdminUserWithRight( request, new AdminUser( ), LabelJspBean.RIGHT_MANAGESITELABELS );
