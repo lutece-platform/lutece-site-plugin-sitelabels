@@ -61,8 +61,6 @@
 
     <properties>
         <componentName>sitelabels</componentName>
-        <jiraProjectName>SITELABELS</jiraProjectName>
-        <jiraComponentId>12302</jiraComponentId>
     </properties>
     
     <scm>
