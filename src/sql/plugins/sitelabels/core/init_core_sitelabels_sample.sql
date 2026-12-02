@@ -5,5 +5,5 @@
 -- Dumping sample data for table core_datastore
 --
 
-INSERT INTO core_datastore VALUES ('sitelabels.site_property.mylabel.label1', 'Valeur de label1' );
-INSERT INTO core_datastore VALUES ('sitelabels.site_property.mylabel.label2', 'Valeur de label2');
+INSERT INTO core_datastore (entity_key, entity_value) VALUES ('sitelabels.site_property.mylabel.label1', 'Valeur de label1' );
+INSERT INTO core_datastore (entity_key, entity_value) VALUES ('sitelabels.site_property.mylabel.label2', 'Valeur de label2');
