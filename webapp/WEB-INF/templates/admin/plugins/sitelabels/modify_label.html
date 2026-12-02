@@ -1,10 +1,14 @@
+<#assign pageTitle><span class="avatar avatar-sm bg-yellow-lt me-2" aria-hidden="true"><@icon style='tags' /></span>#i18n{sitelabels.modify_label.title}</#assign>
+<#assign bc><@breadcrumbs><@breadcrumbItem><@link href='jsp/admin/plugins/sitelabels/ManageLabels.jsp'>#i18n{sitelabels.manage_labels.tableLabel}</@link></@breadcrumbItem><@breadcrumbItem class='active' params={"aria-current": "page"}>#i18n{sitelabels.modify_label.title}</@breadcrumbItem></@breadcrumbs></#assign>
 <@pageContainer>
     <@pageColumn>
-		<@pageHeader title='#i18n{sitelabels.modify_label.title}' />
+		<@pageHeader title=pageTitle breadcrumb=bc>
+			<@aButton href='jsp/admin/plugins/sitelabels/ManageLabels.jsp' title='#i18n{portal.util.labelBack}' buttonIcon='arrow-left' color='light' />
+		</@pageHeader>
 		<@div id='modify_label'>
-			<@tform action='jsp/admin/plugins/sitelabels/ManageLabels.jsp'>
+			<@tform action='jsp/admin/plugins/sitelabels/ManageLabels.jsp' boxed=true>
 			<@input type='hidden' id='key' name='key' value=label.key />
-			<@messages errors=errors />
+			<@messages errors=errors![] />
 			<@fieldSet legend='#i18n{sitelabels.modify_label.tableLabel}'>
 				<@formGroup labelFor='key_view' labelKey='#i18n{sitelabels.modify_label.labelKey}' helpKey='#i18n{sitelabels.modify_label.labelKey.help}' mandatory=true>
 						<@input type='text' id='key_view' name='key_view' value=label.key disabled=true />
@@ -18,7 +22,7 @@
 				</@formGroup>
 				<@formGroup>
 					<@button type='submit' name='action_modifyLabel' title='#i18n{portal.util.labelModify}' />
-					<@button type='submit' name='view_manageLabels' title='#i18n{portal.util.labelCancel}' cancel=true />
+					<@aButton href='jsp/admin/plugins/sitelabels/ManageLabels.jsp' title='#i18n{portal.util.labelCancel}' buttonIcon='x' color='light' />
 				</@formGroup>
 			</@fieldSet>
 			</@tform>

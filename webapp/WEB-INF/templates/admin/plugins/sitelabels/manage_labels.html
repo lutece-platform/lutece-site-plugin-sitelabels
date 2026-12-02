@@ -1,6 +1,7 @@
+<#assign pageTitle><span class="avatar avatar-sm bg-yellow-lt me-2" aria-hidden="true"><@icon style='tags' /></span>#i18n{sitelabels.manage_labels.tableLabel}</#assign>
 <@pageContainer>
     <@pageColumn>
-		<@pageHeader title='#i18n{sitelabels.manage_labels.tableLabel}'>
+		<@pageHeader title=pageTitle>
 			<@tform method='post' type='inline'>
 				<@formGroup labelFor='search_label' labelKey='#i18n{portal.system.manage_plugins.buttonFilter}' hideLabel=['all'] formStyle='inline'>
 					<@inputGroup>
@@ -9,22 +10,37 @@
 					</@inputGroup>
 				</@formGroup>
 			</@tform>
-			<@offcanvas targetUrl='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view_createLabel=' targetElement='#create_label' redirectForm=false id='label_create' title='#i18n{sitelabels.create_label.title}' btnTitle='#i18n{sitelabels.manage_labels.buttonAdd}' btnIcon='plus' position='end' hideTitle=['xs','sm'] />
+			<@aButton href='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view=createLabel' title='#i18n{sitelabels.manage_labels.buttonAdd}' buttonIcon='plus' color='primary' hideTitle=['xs','sm','md'] />
 		</@pageHeader>
-		<@messages infos=infos />
+		<@messages infos=infos![] />
 		<@alert class='mt-2' titleLevel='h2' titleClass='h4' title='#i18n{sitelabels.manage_labels.infoTitle}' iconTitle='alert-triangle' iconClass='icon icon-1'><p class="mb-0">#i18n{sitelabels.manage_labels.info}</p></@alert>
-		<@manageFeature>
+		<#if label_list?has_content>
+		<@manageFeature layout='list' id='labels-list'>
 		<#list label_list?sort_by('key') as label >
 				<@manageFeatureItem liClass='item-labels'>
-					<@manageFeatureItemColumn auto=true >#i18n{sitelabels.manage_labels.columnKey} : <@span class='ms-2 fw-bold copy-content site-label' params={"title": "#i18n{sitelabels.manage_labels.columnKey} : ${label.key}"}>#${label.key}</@span> - #i18n{sitelabels.manage_labels.columnValue} : <@span class='ms-2 fw-bold site-label'>${label.value}</@span></@manageFeatureItemColumn>
-					<@manageFeatureItemColumn align='end'>
-						<@offcanvas targetUrl='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view=modifyLabel&id=${label.key?url}' targetElement='#modify_label' redirectForm=false id='label_update_${label.key?keep_after_last(".")}' title='#i18n{sitelabels.manage_labels.tableLabel}' btnTitle='#i18n{portal.util.labelModify}' btnIcon='pencil' hideTitle=['xs','sm'] position='end' size='half' params={'aria-label': '#i18n{portal.util.labelModify} ' + label.key} />
-						<@aButton href='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view=confirmRemoveLabel&id=${label.key?url}' title='#i18n{portal.util.labelDelete}' hideTitle=['xs','sm'] buttonIcon='trash' color='danger' params={'aria-label': '#i18n{portal.util.labelDelete} ' + label.key} />
+					<@manageFeatureItemColumn class='d-flex align-items-center gap-2 text-truncate'>
+						<@span class='avatar avatar-sm bg-yellow-lt' params={"aria-hidden": "true"}><@icon style='tag' /></@span>
+						<@div class='text-truncate'>
+							<@link href='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view=modifyLabel&id=${label.key?url("UTF-8")}' class='text-reset fw-semibold site-label'>${label.key}</@link>
+							<@div class='text-secondary small text-truncate site-label'>${label.value}</@div>
+						</@div>
+					</@manageFeatureItemColumn>
+					<@manageFeatureItemColumn auto=true align='end'>
+						<@span class='text-secondary small me-2 copy-content d-none d-md-inline' params={"title": "#i18n{sitelabels.manage_labels.columnKey} : ${label.key}"}>#${label.key}</@span>
+						<@div class='btn-actions'>
+						<@aButton href='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view=modifyLabel&id=${label.key?url("UTF-8")}' title='#i18n{portal.util.labelModify}' style='btn-action' color='' hideTitle=['all'] buttonIcon='pencil' params={'aria-label': '#i18n{portal.util.labelModify} ' + label.key} />
+						<@aButton href='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view=confirmRemoveLabel&id=${label.key?url("UTF-8")}' title='#i18n{portal.util.labelDelete}' style='btn-action text-danger' color='' hideTitle=['all'] buttonIcon='trash' params={'aria-label': '#i18n{portal.util.labelDelete} ' + label.key} />
+					</@div>
 					</@manageFeatureItemColumn>
 				</@manageFeatureItem>
 		</#list>
 		</@manageFeature>
-		<@paginationAdmin paginator=paginator combo=1 />
+		<#if paginator?? && ( paginator.pagesCount gt 1 || paginator.itemsCount gt 10 )><@paginationAdmin paginator=paginator combo=1 /></#if>
+		<#else>
+		<@card>
+			<@empty title='#i18n{portal.util.labelNoItem}' iconName='tags-off' actionTitle='#i18n{sitelabels.manage_labels.buttonAdd}' actionUrl='jsp/admin/plugins/sitelabels/ManageLabels.jsp?view=createLabel' />
+		</@card>
+		</#if>
 	</@pageColumn>
 </@pageContainer>
 <@copyElementToClipboard btnClass='link' />
